@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Main {
 
-    public static final String VERSION = "???";
+    public static final String VERSION = getVersion();
     public enum ExitCode {EXIT_OK, EXIT_ERROR, EXIT_RESTART};
 
     private static final AtomicBoolean shutdownStarted = new AtomicBoolean(false);
@@ -110,7 +110,10 @@ public class Main {
         return true;
     }
 
-
+    private static String getVersion() {
+        String version = Main.class.getPackage().getImplementationVersion();
+        return (version != null) ? version : "DEV";
+    }
 
     public static String replaceLast(String input, String regex, String replacement) {
         return input.replaceFirst("(?s)(.*)" + regex, "$1" + replacement);

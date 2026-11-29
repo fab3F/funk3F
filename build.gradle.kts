@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "net.fab3F"
-version = "1.0-SNAPSHOT"
+version = "1.0"
 
 repositories {
     mavenCentral()
@@ -30,6 +30,7 @@ tasks.test {
 tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
     manifest {
         attributes["Main-Class"] = "net.fab3F.Main"
+        attributes["Implementation-Version"] = project.version.toString()
     }
     archiveBaseName.set("funk3F")
     archiveVersion.set(project.version.toString())
@@ -37,5 +38,6 @@ tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJ
 }
 
 tasks.register("cleanBuild") {
+    description = "Cleans the build directory and creates a new shadow JAR."
     dependsOn("clean", "shadowJar")
 }
