@@ -31,8 +31,8 @@ public class Bot {
     private final MusicHandler musicHandler;
     private long lastMusicPlayerManagerRestart;
 
-    public Bot(String token, ConfigWorker cw){
-        if(token==null || token.isBlank()){
+    public Bot(String token, ConfigWorker cw) {
+        if (token==null || token.isBlank()) {
             logger.error("01: No Discord Bot Token.");
             System.exit(1);
         }
@@ -49,7 +49,7 @@ public class Bot {
         this.musicHandler.setShardManager(this.shardManager);
     }
 
-    public void stop(){
+    public void stop() {
         logger.info("Stopping Bot");
         if (musicHandler.stopAll(Duration.ofSeconds(3)) > 0) {
             sleep(1000);
@@ -69,18 +69,18 @@ public class Bot {
         musicHandler.close();
     }
 
-    public void reloadActivity(){
+    public void reloadActivity() {
         this.shardManager.setActivity(getActivity(cw.readBotConfig(false).getActivity()));
     }
 
 
 
-    private void buildBot(String token){
+    private void buildBot(String token) {
         DefaultShardManagerBuilder builder = DefaultShardManagerBuilder.createDefault(token);
         builder.setStatus(OnlineStatus.ONLINE);
         builder.addEventListeners(new SlashCommandListener(commandManager))
                 .addEventListeners(new VoiceListener(this.musicHandler))
-                .addEventListeners(new MessageListener(cw, musicHandler));
+                .addEventListeners(new MessageListener(cw));
         builder.setVoiceDispatchInterceptor(new JDAVoiceUpdateListener(this.musicHandler.getClient()));
         builder.enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT, GatewayIntent.GUILD_VOICE_STATES);
         builder.enableCache(CacheFlag.VOICE_STATE);
@@ -88,14 +88,14 @@ public class Bot {
         builder.disableCache(CacheFlag.ONLINE_STATUS, CacheFlag.ACTIVITY, CacheFlag.STICKER, CacheFlag.CLIENT_STATUS);
         this.shardManager = builder.build();
         reloadActivity();
-        this.logger.debug("Bot built!");
+        this.logger.info("Bot built!");
     }
-    private Activity getActivity(List<String> activityL){
+    private Activity getActivity(List<String> activityL) {
         String a, b;
-        if(activityL.size() >= 2 && !activityL.get(0).isBlank() && !activityL.get(1).isBlank()){
+        if (activityL.size() >= 2 && !activityL.get(0).isBlank() && !activityL.get(1).isBlank()) {
             a = activityL.get(0);
             b = activityL.get(1);
-            if(!a.isBlank() && !b.isBlank()){
+            if (!a.isBlank() && !b.isBlank()) {
                 return switch (a) {
                     case "playing" -> Activity.playing(b);
                     case "listening" -> Activity.listening(b);

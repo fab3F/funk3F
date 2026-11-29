@@ -20,7 +20,7 @@ public class AutoplayLoader {
     private final String lastFmKey;
     private final MusicHandler musicHandler;
 
-    public AutoplayLoader(MusicHandler musicHandler, ConfigWorker cw){
+    public AutoplayLoader(MusicHandler musicHandler, ConfigWorker cw) {
         this.userAgent = "Music Bot/" + Main.VERSION + " funk3F";
         ConfigWorker.BotConfig botConfig = cw.readBotConfig(false);
         this.base = botConfig.getLastFmBase();
@@ -29,16 +29,16 @@ public class AutoplayLoader {
         loader = this;
     }
 
-    public static AutoplayLoader getLoader(){
+    public static AutoplayLoader getLoader() {
         return loader;
     }
 
-    public void loadYtRecommendation(long guildId, long channelId, String lastUrl){
+    public void loadYtRecommendation(long guildId, long channelId, String lastUrl) {
         String vId = lastUrl.replaceAll("^(?:https?://)?(?:www\\.)?(?:youtube\\.com/.*v=|youtu\\.be/)([a-zA-Z0-9_-]{11}).*$", "$1");
         this.musicHandler.addAutoplayContent("https://www.youtube.com/watch?v=" + vId + "&list=RD" + vId, guildId, channelId);
     }
 
-    public void loadTop30(long guildId, long channelId){
+    public void loadTop30(long guildId, long channelId) {
         String searchQuery = String.format("method=chart.gettoptracks&api_key=%s&format=json&limit=30", lastFmKey);
         String searchUrl = base + "?" + searchQuery;
 

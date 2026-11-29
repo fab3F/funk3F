@@ -22,21 +22,21 @@ public class ConfigWorker {
     private final String configPath;
     private volatile BotConfig current = null;
 
-    public ConfigWorker(String configPath){
+    public ConfigWorker(String configPath) {
         this.configPath = configPath;
     }
 
-    public void setLogger(){
+    public void setLogger() {
         this.logger = LoggerFactory.getLogger(ConfigWorker.class);
     }
 
-    public ServerConfig getServerConfig(String guildId){
-        if(guildId == null || guildId.isBlank()){
+    public ServerConfig getServerConfig(String guildId) {
+        if (guildId == null || guildId.isBlank()) {
             logger.error("20: Guild ID was not set when trying to get server config. ID: {}", guildId);
             return null;
         }
         Path file = this.getConfigForServer(guildId);
-        if(file == null){
+        if (file == null) {
             logger.error("26: File not found. ID: {}", guildId);
             return null;
         }
@@ -48,13 +48,13 @@ public class ConfigWorker {
             return null;
         }
     }
-    public boolean writeServerConfig(String guildId, ServerConfig config){
-        if(guildId == null || guildId.isBlank() || config == null){
+    public boolean writeServerConfig(String guildId, ServerConfig config) {
+        if (guildId == null || guildId.isBlank() || config == null) {
             logger.error("22: Guild ID or Config was not set when trying to get server config. ID: {}", guildId);
             return false;
         }
         Path file = this.getConfigForServer(guildId);
-        if(file == null){
+        if (file == null) {
             return false;
         }
         YAMLMapper mapper = new YAMLMapper();
@@ -69,7 +69,7 @@ public class ConfigWorker {
     }
 
     public BotConfig readBotConfig(boolean reload) throws IllegalArgumentException {
-        if(!reload && current != null) {
+        if (!reload && current != null) {
             return current;
         }
         Path file = Paths.get(this.configPath, "config.yml");
@@ -84,9 +84,9 @@ public class ConfigWorker {
     }
 
     // Copy template if new server
-    private Path getConfigForServer(String guildId){
+    private Path getConfigForServer(String guildId) {
         Path path = Paths.get(this.configPath, "server", guildId + ".yml");
-        if(Files.exists(path))
+        if (Files.exists(path))
             return path;
         try {
             if (!Files.exists(path.getParent())) {
@@ -95,7 +95,7 @@ public class ConfigWorker {
             Path template = Paths.get(this.configPath, "server", "template.yml");
             Files.copy(template, path, StandardCopyOption.REPLACE_EXISTING);
             return path;
-        }catch (IOException e){
+        } catch (IOException e) {
             logger.error("24: Cant create config file for server: {}\n{}", guildId, e.getMessage());
             return null;
         }
@@ -132,7 +132,7 @@ public class ConfigWorker {
     }
 
     public static class BotConfig {
-        public BotConfig(){}
+        public BotConfig() {}
 
         private String token;
         private String logMode;
@@ -144,7 +144,6 @@ public class ConfigWorker {
         private String lastFmKey;
         private String lastFmSecret;
 
-        private String autoplayerName;
         private List<LavalinkNodeConfig> lavalinkNodes;
 
         private String logPath;
@@ -153,7 +152,7 @@ public class ConfigWorker {
         private String publicYtApiKey;
         private String volumeScale;
 
-        private void validate(){
+        private void validate() {
             // required
             this.token = require(this.token, "token");
             this.lavalinkNodes = require(this.lavalinkNodes, "lavalinkNodes");
@@ -169,7 +168,6 @@ public class ConfigWorker {
             this.logMode = fallback(this.logMode, "INFO");
             this.logPath = fallback(this.logPath, "logs");
             this.serverConfigPath = fallback(this.serverConfigPath, "server");
-            this.autoplayerName = fallback(this.autoplayerName, "Premium Autoplayer");
             this.volumeScale = fallback(this.volumeScale, "0.1");
             try {
                 Double.parseDouble(this.volumeScale);
@@ -223,7 +221,6 @@ public class ConfigWorker {
         public String getLogMode() { return logMode; }
         public List<String> getAdminIds() { return adminIds; }
         public List<String> getActivity() { return activity; }
-        public String getAutoplayerName() { return autoplayerName; }
         public String getLogPath() { return logPath; }
         public String getServerConfigPath() { return serverConfigPath; }
         public String getPublicYtApiUrl() { return publicYtApiUrl; }
@@ -234,8 +231,8 @@ public class ConfigWorker {
 
 
     public static class LavalinkNodeConfig {
-        public LavalinkNodeConfig(){}
-        public LavalinkNodeConfig(String name, String address, String port, String password, String region){
+        public LavalinkNodeConfig() {}
+        public LavalinkNodeConfig(String name, String address, String port, String password, String region) {
             this.name = name; this.address = address; this.port = port;
             this.password = password; this.region = region;
         }

@@ -3,6 +3,7 @@ package net.fab3F.bot.music;
 import dev.arbjerg.lavalink.client.player.Track;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -66,7 +67,7 @@ public class TrackScheduler {
             } else {
                 removeAutoplayTracks();
             }
-            if (playAsFirst){
+            if (playAsFirst) {
                 queue.addFirst(track);
             } else {
                 queue.addLast(track);
@@ -242,6 +243,13 @@ public class TrackScheduler {
         }
     }
 
+    @Nullable
+    public Track getLastTrack() {
+        synchronized (lock) {
+            return lastTrack;
+        }
+    }
+
     private void advanceIfIdle() {
         if (state != State.IDLE) {
             return;
@@ -357,7 +365,7 @@ public class TrackScheduler {
     }
 
     private void removeAutoplayTracks() {
-        queue.removeIf(this::isAutoplayTrack);
+        queue.removeif (this::isAutoplayTrack);
     }
 
     private void giveUpAutoplay(Track source) {

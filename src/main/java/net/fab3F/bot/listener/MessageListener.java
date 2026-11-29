@@ -4,8 +4,6 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.fab3F.ConfigWorker;
 import net.fab3F.Main;
-import net.fab3F.bot.music.MusicHandler;
-import net.fab3F.bot.music.VoiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,25 +11,23 @@ public class MessageListener extends ListenerAdapter {
 
     private final Logger logger = LoggerFactory.getLogger(MessageListener.class);
     private final ConfigWorker cw;
-    private final MusicHandler mH;
 
-    public MessageListener(ConfigWorker cw, MusicHandler mH){
+    public MessageListener(ConfigWorker cw) {
         this.cw = cw;
-        this.mH = mH;
     }
 
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         if (!event.isFromGuild()) return;
 
-        if(cw.readBotConfig(false).getAdminIds().contains(event.getAuthor().getId())) {
+        if (cw.readBotConfig(false).getAdminIds().contains(event.getAuthor().getId())) {
             String msg = event.getMessage().getContentDisplay();
             String[] parts = msg.split(" ");
-            if(parts.length <= 1)
+            if (parts.length <= 1)
                 return;
 
             if (msg.startsWith("shutdown")) {
-                logger.debug("Shutdown recieved: {}", msg);
+                logger.info("Shutdown recieved: {}", msg);
                 String id = parts[1];
                 if (id.equals(event.getGuild().getSelfMember().getId())) {
                     event.getChannel().sendMessage("Shutdown!").queue(
@@ -39,14 +35,14 @@ public class MessageListener extends ListenerAdapter {
                             err -> Main.exit(Main.ExitCode.EXIT_OK));
                 }
             } else if (msg.startsWith("restart")) {
-                logger.debug("Restart recieved: {}", msg);
+                logger.info("Restart recieved: {}", msg);
                 String id = parts[1];
                 if (id.equals(event.getGuild().getSelfMember().getId())) {
                     event.getChannel().sendMessage("Restarting!").queue();
                     Main.restart();
                 }
             } else if (msg.startsWith("reload")) {
-                logger.debug("Reload recieved: {}", msg);
+                logger.info("Reload recieved: {}", msg);
                 String id = parts[1];
                 if (id.equals(event.getGuild().getSelfMember().getId())) {
                     event.getChannel().sendMessage("Reloading Bot Config! Not everything (like bot token) will be reloaded and requires restart.").queue();

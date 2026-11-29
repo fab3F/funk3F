@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.sharding.ShardManager;
 import net.fab3F.ConfigWorker;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 public class MusicHandler {
     private final Logger logger = LoggerFactory.getLogger(MusicHandler.class);
@@ -23,21 +25,21 @@ public class MusicHandler {
     private final LavalinkClient client;
     private final HashMap<Long, GuildMusicHandler> handlers = new HashMap<>();
 
-    public MusicHandler(long botId, ConfigWorker cw){
+    public MusicHandler(long botId, ConfigWorker cw) {
         this.cw = cw;
         LavaManager lavaManager = new LavaManager(botId, this, cw);
         this.client = lavaManager.getClient();
         new AutoplayLoader(this, cw);
     }
 
-    public void setShardManager(ShardManager sM){
+    public void setShardManager(ShardManager sM) {
         this.sM = sM;
     }
 
     public GuildMusicHandler getOrCreateGuildMusicHandler(long guildId) {
-        synchronized (this){
+        synchronized (this) {
             Guild g = this.sM.getGuildById(guildId);
-            if(g != null){
+            if (g != null) {
                 return handlers.computeIfAbsent(guildId, handler -> new GuildMusicHandler(g, this.cw, this.client));
             }
             return null;
@@ -51,8 +53,8 @@ public class MusicHandler {
     }
 
     //Checks if content can be added
-    public boolean addContent(String input, SlashCommandInteractionEvent e, boolean playAsFirst){
-        if(e.getGuild() == null)
+    public boolean addContent(String input, SlashCommandInteractionEvent e, boolean playAsFirst) {
+        if (e.getGuild() == null)
             return false;
 
         e.deferReply().queue();
@@ -61,7 +63,7 @@ public class MusicHandler {
         // TODO Replace unallowed characters?
 
         logger.debug("Loading new input: {}", input);
-        if(!input.startsWith("https")){
+        if (!input.startsWith("https")) {
             input = "ytsearch:" + input + " audio";
         }
 
@@ -72,15 +74,15 @@ public class MusicHandler {
         return true;
     }
 
-    public void addAutoplayContent(String input, long guildId, long channelId){
+    public void addAutoplayContent(String input, long guildId, long channelId) {
         GuildMusicHandler musicHandler = this.getGuildMusicHandlerIfPresent(guildId);
-        if(musicHandler == null) {
+        if (musicHandler == null) {
             logger.debug("Cancelled Autoplay-Loading of input \"{}\", because GuildMusicHandler was stopped while loading.", input);
             return;
         }
 
         logger.debug("Loading new Autoplay input: {}", input);
-        if(!input.startsWith("https")){
+        if (!input.startsWith("https")) {
             input = "ytsearch:" + input + " audio";
         }
 
@@ -89,7 +91,7 @@ public class MusicHandler {
         link.loadItem(input).subscribe(new AudioLoader(input, musicHandler.getScheduler(), channelId));
     }
 
-    public boolean stopGuild(Guild guild){
+    public boolean stopGuild(Guild guild) {
         GuildMusicHandler guildMusicHandler;
         synchronized (this) {
             guildMusicHandler = this.handlers.remove(guild.getIdLong());
@@ -110,7 +112,7 @@ public class MusicHandler {
         return false;
     }
 
-    public int stopAll(Duration timeout){
+    public int stopAll(Duration timeout) {
         List<GuildMusicHandler> all;
         synchronized (this) {
             all = new ArrayList<>(handlers.values());
@@ -147,11 +149,15 @@ public class MusicHandler {
         this.client.close();
     }
 
-    public LavalinkClient getClient(){
+    public LavalinkClient getClient() {
         return this.client;
     }
 
-    public static String calcDuration(int millis){
+    public static String calcDuration(@Nullable Long millisLong) {
+        int millis = 0;
+        if (millisLong != null) {
+            millis = millisLong.intValue();
+        }
         int durationInSeconds = millis / 1000;
         int hours = durationInSeconds / 3600;
         int minutes = (durationInSeconds % 3600) / 60;

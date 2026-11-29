@@ -1,12 +1,14 @@
 package net.fab3F.bot.commands.music;
 
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.fab3F.bot.ServerMusicCommand;
+import net.fab3F.bot.commandTypes.ServerMusicCommand;
 import net.fab3F.bot.music.MusicHandler;
 import net.fab3F.bot.music.TrackScheduler;
 import net.fab3F.bot.music.VoiceHelper;
 import net.fab3F.bot.perm.PermissionGroup;
+import org.jspecify.annotations.NonNull;
 
 public class AutoplayMusicCmd extends ServerMusicCommand {
 
@@ -16,20 +18,14 @@ public class AutoplayMusicCmd extends ServerMusicCommand {
     }
 
     @Override
-    public boolean performCommand(SlashCommandInteractionEvent e) {
-        if(e.getGuild() == null){
-            return false;
-        }
-
-        Guild g = e.getGuild();
-
+    public boolean performServerCommand(@NonNull SlashCommandInteractionEvent e, @NonNull OptionContext optionContext, @NonNull Guild guild, @NonNull Member member) {
         // Join VC (or not)
-        if(!VoiceHelper.joinHelper(e.getMember(), g.getSelfMember(), e.getJDA(), true)){
+        if (!VoiceHelper.joinHelper(member, guild.getSelfMember(), e.getJDA(), true)) {
             return false;
         }
-        TrackScheduler scheduler = musicHandler.getOrCreateGuildMusicHandler(g.getIdLong()).getScheduler();
+        TrackScheduler scheduler = musicHandler.getOrCreateGuildMusicHandler(guild.getIdLong()).getScheduler();
 
-        if(scheduler.isAutoplay()){
+        if (scheduler.isAutoplay()) {
             scheduler.stopAutoplay();
             e.reply("Autoplay wurde deaktiviert.").queue();
             return true;
@@ -39,11 +35,10 @@ public class AutoplayMusicCmd extends ServerMusicCommand {
         scheduler.startAutoplay(e.getChannel().asTextChannel().getIdLong());
         e.reply("Autoplay wurde aktiviert. Nachdem die Wiedergabeliste abgespielt wurde, werden empfohlene Songs abgespielt.").queue();
         return true;
-
     }
 
     @Override
-    public PermissionGroup getUserPermission() {
+    public @NonNull PermissionGroup getUserPermission() {
         return PermissionGroup.VOICE_ADVANCED;
     }
 
@@ -54,7 +49,7 @@ public class AutoplayMusicCmd extends ServerMusicCommand {
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Spiele automatisch weitere Songs ab, sobald die Wiedergabeliste leer ist oder höre aktuelle Charts!";
     }
 }

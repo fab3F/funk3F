@@ -1,44 +1,46 @@
 package net.fab3F.bot.commands;
 
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.fab3F.bot.ServerCommand;
+import net.fab3F.bot.commandTypes.MySlashCommand;
 import net.fab3F.bot.perm.PermissionGroup;
+import org.jspecify.annotations.NonNull;
 
-public class PingCmd implements ServerCommand {
-
-
+public class PingCmd extends MySlashCommand {
     @Override
-    public PermissionGroup getUserPermission() {
+    public @NonNull PermissionGroup getUserPermission() {
         return PermissionGroup.TEXT_NORMAL;
     }
 
     @Override
-    public PermissionGroup getBotPermission() {
+    public @NonNull PermissionGroup getBotPermission() {
         return PermissionGroup.BOT_TEXT;
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Berechne den Ping des Bots";
     }
 
     @Override
-    public String cmdName() {
+    public @NonNull String cmdName() {
         return "ping";
     }
 
     @Override
-    public boolean performCommand(SlashCommandInteractionEvent event) {
+    public boolean performCommand(@NonNull SlashCommandInteractionEvent event, @NonNull OptionContext optionContext) {
         long time = System.currentTimeMillis();
-        event.getChannel().sendTyping().queue(v -> {
-            long ping = System.currentTimeMillis() - time;
-            event.reply("Pong! <:table_tennis:944546187724345454> Der Ping des Bots beträgt `" + ping + "ms`!").queue();
+        event.reply("Berechne Ping...").queue(hook -> {
+            long restPing = System.currentTimeMillis() - time;
+            long gatewayPing = event.getJDA().getGatewayPing();
+
+            hook.editOriginal(String.format(
+                    """
+                            Pong! <:table_tennis:944546187724345454>
+                            - **Gateway-Ping:** `%dms`
+                            - **API-Latenz:** `%dms`""",
+                    gatewayPing, restPing
+            )).queue();
         });
         return true;
-    }
-
-    @Override
-    public boolean isOnlyForServer() {
-        return false;
     }
 }

@@ -28,7 +28,7 @@ public class Main {
         setupMain();
     }
 
-    private static void setupMain(){
+    private static void setupMain() {
         configW = new ConfigWorker(configPath);
         try {
             configW.readBotConfig(true);
@@ -94,11 +94,11 @@ public class Main {
 
 
 
-    public static boolean reloadBotConfig(){
+    public static boolean reloadBotConfig() {
         logger.info("Reloading Bot Config.");
         try {
             configW.readBotConfig(true);
-        } catch (IllegalArgumentException ex){
+        } catch (IllegalArgumentException ex) {
             System.err.println("\n=========================================");
             System.err.println("Config Reload failed, same config stays active!");
             System.err.println(ex.getMessage());

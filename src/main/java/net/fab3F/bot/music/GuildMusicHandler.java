@@ -19,24 +19,24 @@ public class GuildMusicHandler {
     private int volume;
 
 
-    public GuildMusicHandler(Guild guild, ConfigWorker cw, LavalinkClient client){
+    public GuildMusicHandler(Guild guild, ConfigWorker cw, LavalinkClient client) {
         this.guild = guild;
         this.client = client;
         final boolean isAutoplay = Boolean.parseBoolean(cw.getServerConfig(this.guild.getId()).get("default_autoplay"));
         this.scheduler = new TrackScheduler(this, isAutoplay);
         try{
             this.volume = Integer.parseInt(cw.getServerConfig(this.guild.getId()).get("default_volume"));
-        } catch (NumberFormatException ex){
+        } catch (NumberFormatException ex) {
             this.volume = 35;
             logger.error("30: Volume-Konfiguration inkorrekt für: {}", this.guild.getId());
         }
     }
 
-    public TrackScheduler getScheduler(){
+    public TrackScheduler getScheduler() {
         return this.scheduler;
     }
 
-    public Guild getGuild(){
+    public Guild getGuild() {
         return this.guild;
     }
 
@@ -46,7 +46,7 @@ public class GuildMusicHandler {
         );
     }
 
-    public void setVolume(int volume){
+    public void setVolume(int volume) {
         this.volume = Math.min(Math.max(volume, 0), 100);
         this.getLink().ifPresent(
                 (link) -> link.createOrUpdatePlayer()
@@ -55,7 +55,7 @@ public class GuildMusicHandler {
         );
     }
 
-    public int getVolume(){
+    public int getVolume() {
         return this.volume;
     }
 

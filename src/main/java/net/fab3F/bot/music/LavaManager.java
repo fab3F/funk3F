@@ -27,7 +27,7 @@ public class LavaManager {
     private final Map<Class<? extends EmittedEvent>, Consumer<EmittedEvent>> handlers = new HashMap<>();
     private final LavaListener lavaListener;
 
-    public LavaManager(long botId, MusicHandler mH, ConfigWorker cw){
+    public LavaManager(long botId, MusicHandler mH, ConfigWorker cw) {
         this.lavaListener = new LavaListener(mH);
         this.client = new LavalinkClient(botId);
         this.client.getLoadBalancer().addPenaltyProvider(new VoiceRegionPenaltyProvider());
@@ -35,7 +35,7 @@ public class LavaManager {
         this.registerLavalinkListeners();
     }
 
-    public LavalinkClient getClient(){
+    public LavalinkClient getClient() {
         return client;
     }
 
@@ -72,7 +72,7 @@ public class LavaManager {
             final LavalinkNode node = event.getNode();
             logger.info("[Lava-Listener] Node ready: {} - Session id is: {}", node.getName(), event.getSessionId());
 
-            if(!event.getResumed()){
+            if (!event.getResumed()) {
                 logger.warn("[Lava-Listener] Node {} had a hard reset. Resetting Players!", node.getName()); // Meldung wird aktuell auch beim start angezeigt
                 // TODO reset einbauen
 

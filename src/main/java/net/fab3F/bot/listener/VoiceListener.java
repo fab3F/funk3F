@@ -12,7 +12,7 @@ public class VoiceListener extends ListenerAdapter {
 
     private final MusicHandler musicHandler;
 
-    public VoiceListener(MusicHandler mH){
+    public VoiceListener(MusicHandler mH) {
         this.musicHandler = mH;
     }
 

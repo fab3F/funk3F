@@ -1,10 +1,13 @@
 package net.fab3F.bot.commands.music;
 
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.fab3F.bot.ServerMusicCommand;
+import net.fab3F.bot.commandTypes.ServerMusicCommand;
 import net.fab3F.bot.music.MusicHandler;
 import net.fab3F.bot.music.VoiceHelper;
 import net.fab3F.bot.perm.PermissionGroup;
+import org.jspecify.annotations.NonNull;
 
 public class StopMusicCmd extends ServerMusicCommand {
     public StopMusicCmd(MusicHandler musicHandler) {
@@ -12,17 +15,13 @@ public class StopMusicCmd extends ServerMusicCommand {
     }
 
     @Override
-    public boolean performCommand(SlashCommandInteractionEvent e) {
-        if(e.getGuild() == null){
-            return false;
-        }
-
+    public boolean performServerCommand(@NonNull SlashCommandInteractionEvent e, @NonNull OptionContext optionContext, @NonNull Guild guild, @NonNull Member member) {
         // Check for same voice channel
-        if(!VoiceHelper.joinHelper(e.getMember(), e.getGuild().getSelfMember(), e.getJDA(), false)){
+        if (!VoiceHelper.joinHelper(member, guild.getSelfMember(), e.getJDA(), false)) {
             return false;
         }
 
-        if(this.musicHandler.stopGuild(e.getGuild())){
+        if (this.musicHandler.stopGuild(guild)) {
             e.reply("Wiedergabe gestoppt und Wiedergabeliste geleert.").queue();
             return true;
         }
@@ -30,7 +29,7 @@ public class StopMusicCmd extends ServerMusicCommand {
     }
 
     @Override
-    public PermissionGroup getUserPermission() {
+    public @NonNull PermissionGroup getUserPermission() {
         return PermissionGroup.VOICE_NORMAL;
     }
 
@@ -40,7 +39,7 @@ public class StopMusicCmd extends ServerMusicCommand {
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Stoppt die Musik und löscht die Wiedergabeliste";
     }
 }
