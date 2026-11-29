@@ -13,7 +13,6 @@ lastFmBase: "http://ws.audioscrobbler.com/2.0/"
 lastFmKey: "KEY"
 lastFmSecret: "SECRET"
 
-
 lavalinkNodes:
   - name: "Your-Node-Name"
     address: "localhost"
