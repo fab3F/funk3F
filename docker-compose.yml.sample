@@ -1,0 +1,75 @@
+# rename this file to .yml
+services:
+  # setting up the correct rights
+  lavalink-init:
+    # write access
+    image: alpine:3
+    command: chown -R 322:322 /plugins
+    volumes:
+      - lavalink-plugins:/plugins
+    restart: "no"
+
+  bot-init:
+    # write access for bot
+    profiles: ["bot"]
+    image: alpine:3
+    command: sh -c "mkdir -p /app/config/server /app/logs && chown -R 1000:1000 /app/config/server /app/logs"
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    restart: "no"
+
+  # cipher is only in this compose network
+  yt-cipher:
+    image: ghcr.io/kikkia/yt-cipher:master
+    container_name: funk3f-yt-cipher
+    restart: unless-stopped
+    environment:
+      - API_TOKEN=${YT_CIPHER_TOKEN}
+    networks:
+      - musicnet
+
+  lavalink:
+    image: ghcr.io/lavalink-devs/lavalink:4
+    container_name: funk3f-lavalink
+    restart: unless-stopped
+    depends_on:
+      yt-cipher:
+        condition: service_started
+      lavalink-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      - _JAVA_OPTIONS=-Xmx512m
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+      - lavalink-plugins:/opt/Lavalink/plugins
+    ports:
+      - "${LAVALINK_BIND:-127.0.0.1}:${LAVALINK_PORT:-2333}:2333"
+    networks:
+      - musicnet
+
+  bot:
+    # only running if bot profile is active in .env
+    profiles: ["bot"]
+    build: .
+    container_name: funk3f-bot
+    restart: unless-stopped
+    depends_on:
+      lavalink:
+        condition: service_started
+      bot-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    stop_grace_period: 20s
+    networks:
+      - musicnet
+
+networks:
+  musicnet:
+
+volumes:
+  lavalink-plugins:

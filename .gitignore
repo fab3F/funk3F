@@ -1,14 +1,20 @@
-.gradle
+### Gradle ###
+.gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+### Java ###
+*.class
+*.jar
+!gradle-wrapper.jar
+*.war
+*.ear
+hs_err_pid*
+
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -38,32 +44,19 @@ bin/
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### OS ###
 .DS_Store
+Thumbs.db
 
-### Other ###
-/.gradle/
-.gradle/
-/build/
-*.class
-*.jar
-!gradle-wrapper.jar
-*.war
-*.ear
-hs_err_pid*
-/out/
-idea_modules/
-.idea/
-.idea/workspace.xml
-.idea/shelf/
+### Custom ###
+logs/
+*.log
 
+.env*
+!.env.sample
 
 config/*
 !config/config.yml.sample
 !config/server/
 config/server/*
 !config/server/template.yml
-logs
-.env
-logs/
-config/
