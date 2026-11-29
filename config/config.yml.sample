@@ -18,6 +18,7 @@ lavalinkNodes:
     address: "localhost"
     port: "2333"
     password: "Your-Password"
+    timeout: 5000
     region: "EUROPE"
 
 # only change if really necessary

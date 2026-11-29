@@ -14,6 +14,7 @@
 - statische pfade für config und template bzw logs ändern?
 - warum ist der bot exit bei falschem token System.exit und keine exit funktion der Main??
 - Einheitlich Festlegen, ob Config-Gültigkeiten alle im Config-Worker oder in den Klassen geprüft werden
+- yt oauth token auch per bot übergeben?
 - sp_dc cookie spotify (inkl. Prüfung ob es abgelaufen ist max 1 Jahr)
 - spotify timeouts prüfen bei playlist request (test bereits in application.yml versucht mit höheren timeouts)
 - song.link als fallback oder evtl sogar bevorzugt für spotify song links
@@ -22,3 +23,4 @@
 - evtl watchtower updates wo es möglich wäre z.b. der yt cipher
 - volume normalisierung schon in lavalink ?
 - evtl yt cipher auslagern weil der lange zum stoppen braucht
+- welche clients braucht man in der application.yml wirklich

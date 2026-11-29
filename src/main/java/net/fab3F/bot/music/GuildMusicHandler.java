@@ -24,7 +24,7 @@ public class GuildMusicHandler {
         this.client = client;
         final boolean isAutoplay = Boolean.parseBoolean(cw.getServerConfig(this.guild.getId()).get("default_autoplay"));
         this.scheduler = new TrackScheduler(this, isAutoplay);
-        try{
+        try {
             this.volume = Integer.parseInt(cw.getServerConfig(this.guild.getId()).get("default_volume"));
         } catch (NumberFormatException ex) {
             this.volume = 35;

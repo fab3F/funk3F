@@ -1,0 +1,13 @@
+# overwrites normal application.yml on this machine
+plugins:
+  youtube:
+    # e.g. less clients
+    clients:
+      - WEB
+      - ANDROID_VR
+      - TV
+      - ANDROID_MUSIC
+    # add remote cipher
+    remoteCipher:
+      url: "https://cipher.kikkia.dev/"
+    #  password: "${YT_CIPHER_TOKEN}"

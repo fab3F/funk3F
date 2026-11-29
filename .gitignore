@@ -60,3 +60,5 @@ config/*
 !config/server/
 config/server/*
 !config/server/template.yml
+
+lavalink/application.local.yml

@@ -70,7 +70,8 @@ public class MusicHandler {
         Guild g = e.getGuild();
         final Link link = this.client.getOrCreateLink(g.getIdLong()); //exception ? what does this mean?
 
-        link.loadItem(input).subscribe(new AudioLoader(input, e, this.getOrCreateGuildMusicHandler(g.getIdLong()).getScheduler(), playAsFirst));
+        AudioLoader loader = new AudioLoader(input, e, this.getOrCreateGuildMusicHandler(g.getIdLong()).getScheduler(), playAsFirst);
+        link.loadItem(input).subscribe(loader, loader::onError);
         return true;
     }
 
@@ -88,7 +89,8 @@ public class MusicHandler {
 
         final Link link = this.client.getOrCreateLink(guildId);
 
-        link.loadItem(input).subscribe(new AudioLoader(input, musicHandler.getScheduler(), channelId));
+        AudioLoader loader = new AudioLoader(input, musicHandler.getScheduler(), channelId);
+        link.loadItem(input).subscribe(loader, loader::onError);
     }
 
     public boolean stopGuild(Guild guild) {

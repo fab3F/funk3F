@@ -45,7 +45,7 @@ public class LavaManager {
                     .setName(node.getName())
                     .setServerUri(URI.create("ws://" + node.getAddress() + ":" + node.getPort()))
                     .setPassword(node.getPassword())
-                    .setHttpTimeout(5000L);
+                    .setHttpTimeout(node.getTimeout());
             IRegionFilter region = parseRegion(node.getRegion());
             if (region != null) {
                 b.setRegionFilter(region);

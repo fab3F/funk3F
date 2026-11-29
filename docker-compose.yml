@@ -19,8 +19,9 @@ services:
       - ./logs:/app/logs
     restart: "no"
 
-  # cipher is only in this compose network
+  # cipher is only in this compose network if enabled in .env
   yt-cipher:
+    profiles: ["cipher"]
     image: ghcr.io/kikkia/yt-cipher:master
     container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-yt-cipher
     restart: ${RESTART_POLICY:-unless-stopped}
@@ -36,14 +37,17 @@ services:
     depends_on:
       yt-cipher:
         condition: service_started
+        required: false
       lavalink-init:
         condition: service_completed_successfully
     env_file:
       - .env
     environment:
-      - _JAVA_OPTIONS=-Xmx512m
+      - _JAVA_OPTIONS=${LAVALINK_JAVA_OPTS:--Xmx512m}
+      - SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:/opt/Lavalink/custom/application.local.yml
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+      - ./lavalink:/opt/Lavalink/custom:ro
       - lavalink-plugins:/opt/Lavalink/plugins
     ports:
       - "${LAVALINK_BIND:-127.0.0.1}:${LAVALINK_PORT:-2333}:2333"

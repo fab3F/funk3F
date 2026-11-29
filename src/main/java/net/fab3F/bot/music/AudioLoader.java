@@ -127,4 +127,15 @@ public class AudioLoader extends AbstractAudioLoadResultHandler {
         }
     }
 
+    public void onError(Throwable t) {
+        logger.warn("loadItem fehlgeschlagen ({}): {}", input, t.toString());
+        if (this.isAutoplay) {
+            this.handleAutoplayError("Autoplay Anfrage fehlgeschlagen! Zeitüberschreitung beim Laden.",
+                    "43: Autoplay loadItem error: " + t);
+        } else {
+            event.getHook().sendMessage("Das Laden hat zu lange gedauert oder ist fehlgeschlagen. "
+                    + "Bitte versuche es in einem Moment erneut.").queue();
+        }
+    }
+
 }

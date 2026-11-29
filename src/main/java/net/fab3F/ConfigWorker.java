@@ -150,7 +150,7 @@ public class ConfigWorker {
         private String serverConfigPath;
         private String publicYtApiUrl;
         private String publicYtApiKey;
-        private String volumeScale;
+        private Double volumeScale;
 
         private void validate() {
             // required
@@ -161,6 +161,7 @@ public class ConfigWorker {
                 require(n.getAddress(), "lavalinkNodes.address");
                 require(n.getPort(), "lavalinkNodes.port");
                 require(n.getPassword(), "lavalinkNodes.password");
+                fallback(n.getTimeout(), 5000L);
             }
             // optional (with defaults)
             this.adminIds = fallback(this.adminIds, List.of("502823513443401730"));
@@ -168,13 +169,7 @@ public class ConfigWorker {
             this.logMode = fallback(this.logMode, "INFO");
             this.logPath = fallback(this.logPath, "logs");
             this.serverConfigPath = fallback(this.serverConfigPath, "server");
-            this.volumeScale = fallback(this.volumeScale, "0.1");
-            try {
-                Double.parseDouble(this.volumeScale);
-            } catch (NumberFormatException e) {
-                System.out.println("[CONFIG-WARNING] Using default value for volumeScale: 0.1");
-                this.volumeScale = "0.1";
-            }
+            this.volumeScale = fallback(this.volumeScale, 0.1);
             this.publicYtApiUrl = fallback(this.publicYtApiUrl, "https://www.youtube.com/youtubei/v1/player?key=");
             this.publicYtApiKey = fallback(this.publicYtApiKey, "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8");
 
@@ -186,13 +181,13 @@ public class ConfigWorker {
         // required
         private String require(String value, String fieldName) {
             if (value == null || value.isBlank()) {
-                throw new IllegalArgumentException("Critical Configuration-Error: Required field '" + fieldName + "' missing or empty!");
+                throw new IllegalArgumentException("Critical Configuration-Error: Required String field '" + fieldName + "' missing or empty!");
             }
             return value.trim();
         }
         private <T> List<T> require(List<T> content, String fieldName) {
             if (content == null || content.isEmpty()) {
-                throw new IllegalArgumentException("Critical Configuration-Error: Required field '" + fieldName + "' missing or empty!");
+                throw new IllegalArgumentException("Critical Configuration-Error: Required List field '" + fieldName + "' missing or empty!");
             }
             return content;
         }
@@ -200,14 +195,28 @@ public class ConfigWorker {
         // optional
         private String fallback(String value, String defaultValue) {
             if (value == null || value.isBlank()) {
-                System.out.println("[CONFIG-WARNING] Using default value: " + defaultValue);
+                System.out.println("[CONFIG-WARNING] Using default String value: " + defaultValue);
                 return defaultValue;
             }
             return value.trim();
         }
+        private Double fallback(Double value, Double defaultValue) {
+            if (value == null || value.isNaN()) {
+                System.out.println("[CONFIG-WARNING] Using default Double value: " + defaultValue);
+                return defaultValue;
+            }
+            return value;
+        }
+        private Long fallback(Long value, Long defaultValue) {
+            if (value == null) {
+                System.out.println("[CONFIG-WARNING] Using default Double value: " + defaultValue);
+                return defaultValue;
+            }
+            return value;
+        }
         private <T> List<T> fallback(List<T> content, List<T> defaultValue) {
             if (content == null || content.isEmpty()) {
-                System.out.println("[CONFIG-WARNING] Using default value: " + defaultValue);
+                System.out.println("[CONFIG-WARNING] Using default List value: " + defaultValue.toString());
                 return defaultValue;
             }
             return content;
@@ -225,22 +234,26 @@ public class ConfigWorker {
         public String getServerConfigPath() { return serverConfigPath; }
         public String getPublicYtApiUrl() { return publicYtApiUrl; }
         public String getPublicYtApiKey() { return publicYtApiKey; }
-        public String getVolumeScale() { return volumeScale; }
+        public Double getVolumeScale() { return volumeScale; }
         public List<LavalinkNodeConfig> getLavalinkNodes() { return lavalinkNodes; }
     }
 
 
+
     public static class LavalinkNodeConfig {
         public LavalinkNodeConfig() {}
-        public LavalinkNodeConfig(String name, String address, String port, String password, String region) {
-            this.name = name; this.address = address; this.port = port;
-            this.password = password; this.region = region;
-        }
-        private String name, address, port, password, region;
+        private String name;
+        private String address;
+        private String port;
+        private String password;
+        private Long timeout;
+        private String region;
+
         public String getName() { return name; }
         public String getAddress() { return address; }
         public String getPort() { return port; }
         public String getPassword() { return password; }
+        public Long getTimeout() { return timeout; }
         public String getRegion() { return region; }
     }
 }
