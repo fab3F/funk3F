@@ -22,8 +22,8 @@ services:
   # cipher is only in this compose network
   yt-cipher:
     image: ghcr.io/kikkia/yt-cipher:master
-    container_name: funk3f-yt-cipher
-    restart: unless-stopped
+    container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-yt-cipher
+    restart: ${RESTART_POLICY:-unless-stopped}
     environment:
       - API_TOKEN=${YT_CIPHER_TOKEN}
     networks:
@@ -31,7 +31,7 @@ services:
 
   lavalink:
     image: ghcr.io/lavalink-devs/lavalink:4
-    container_name: funk3f-lavalink
+    container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-lavalink
     restart: unless-stopped
     depends_on:
       yt-cipher:
@@ -54,7 +54,7 @@ services:
     # only running if bot profile is active in .env
     profiles: ["bot"]
     build: .
-    container_name: funk3f-bot
+    container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-bot
     restart: unless-stopped
     depends_on:
       lavalink:
