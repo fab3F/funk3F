@@ -365,7 +365,7 @@ public class TrackScheduler {
     }
 
     private void removeAutoplayTracks() {
-        queue.removeif (this::isAutoplayTrack);
+        queue.removeIf(this::isAutoplayTrack);
     }
 
     private void giveUpAutoplay(Track source) {
