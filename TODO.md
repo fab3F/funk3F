@@ -24,3 +24,5 @@
 - volume normalisierung schon in lavalink ?
 - evtl yt cipher auslagern weil der lange zum stoppen braucht
 - welche clients braucht man in der application.yml wirklich
+- optimierungen prüfen wie opusEncodingQuality: 5, lautstärke ist egal
+- Bei "all clients failed to load" bekommt der nutzer keine benachrichtigung

@@ -33,7 +33,7 @@ services:
   lavalink:
     image: ghcr.io/lavalink-devs/lavalink:4
     container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-lavalink
-    restart: unless-stopped
+    restart: ${RESTART_POLICY:-unless-stopped}
     depends_on:
       yt-cipher:
         condition: service_started
@@ -59,7 +59,7 @@ services:
     profiles: ["bot"]
     build: .
     container_name: ${COMPOSE_PROJECT_NAME:-funk3F}-bot
-    restart: unless-stopped
+    restart: ${RESTART_POLICY:-unless-stopped}
     depends_on:
       lavalink:
         condition: service_started
